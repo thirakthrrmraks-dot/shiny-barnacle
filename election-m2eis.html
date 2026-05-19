@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เลือกตั้งหัวหน้าห้อง ม.2/EIS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f1b2d 0%, #1a2f4a 50%, #0f1b2d 100%);
+    font-family: 'Sarabun', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .deco1 {
+    position: fixed; top: -100px; right: -100px;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,215,0,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .deco2 {
+    position: fixed; bottom: -80px; left: -80px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(100,180,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 40px;
+    width: 100%; max-width: 480px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #f5c518, #e8a000);
+    color: #0f1b2d; font-weight: 700; font-size: 11px;
+    padding: 4px 12px; border-radius: 20px; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  h1 { color: #fff; font-size: 26px; font-weight: 700; margin: 0 0 6px; }
+  .sub { color: rgba(255,255,255,0.5); font-size: 14px; margin: 0 0 28px; }
+  label { color: rgba(255,255,255,0.7); font-size: 13px; margin-bottom: 8px; display: block; }
+  input[type=number], input[type=password], input[type=text] {
+    width: 100%; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.07); color: #fff;
+    font-size: 16px; outline: none; font-family: 'Sarabun', sans-serif;
+    transition: border-color 0.2s;
+  }
+  input:focus { border-color: rgba(245,197,24,0.5); }
+  input::placeholder { color: rgba(255,255,255,0.3); }
+  .btn {
+    width: 100%; padding: 15px; border-radius: 12px;
+    background: linear-gradient(90deg, #f5c518, #e8a000);
+    border: none; color: #0f1b2d; font-weight: 700;
+    font-size: 16px; cursor: pointer; margin-top: 16px;
+    font-family: 'Sarabun', sans-serif;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: scale(0.98); }
+  .btn-ghost {
+    background: transparent; border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.6); font-size: 13px;
+    padding: 10px 20px; border-radius: 10px; cursor: pointer;
+    margin-top: 12px; width: 100%; font-family: 'Sarabun', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.4); }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-row .btn-ghost { margin-top: 0; }
+  .err {
+    color: #ff6b6b; font-size: 13px; margin-top: 10px;
+    background: rgba(255,107,107,0.1); padding: 10px 14px;
+    border-radius: 8px; border: 1px solid rgba(255,107,107,0.2);
+  }
+  .divider { border-color: rgba(255,255,255,0.08); margin: 20px 0; }
+  .cand-card {
+    padding: 14px 18px; border-radius: 12px; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 10px; transition: all 0.15s;
+    color: rgba(255,255,255,0.85);
+  }
+  .cand-card.selected {
+    border-color: #f5c518;
+    background: rgba(245,197,24,0.12);
+    color: #f5c518; font-weight: 600;
+  }
+  .radio {
+    width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: transparent; transition: all 0.15s;
+  }
+  .cand-card.selected .radio {
+    border-color: #f5c518; background: #f5c518;
+  }
+  .check-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 16px; cursor: pointer;
+  }
+  .check-box {
+    width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: transparent; display: flex;
+    align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .check-box.checked {
+    border-color: #f5c518; background: #f5c518;
+  }
+  .check-box.checked::after { content: '✓'; color: #0f1b2d; font-size: 12px; font-weight: bold; }
+  .check-label { color: rgba(255,255,255,0.65); font-size: 13px; }
+  .stat-box {
+    background: rgba(245,197,24,0.08);
+    border: 1px solid rgba(245,197,24,0.2);
+    border-radius: 12px; padding: 16px; margin-bottom: 24px; text-align: center;
+  }
+  .stat-num { color: #f5c518; font-size: 28px; font-weight: 700; }
+  .stat-label { color: rgba(255,255,255,0.4); font-size: 12px; }
+  .admin-stats {
+    background: rgba(245,197,24,0.08);
+    border: 1px solid rgba(245,197,24,0.15);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
+    display: flex; gap: 24px;
+  }
+  .admin-stat { text-align: center; }
+  .admin-stat-num { color: #f5c518; font-size: 22px; font-weight: 700; }
+  .admin-stat-label { color: rgba(255,255,255,0.4); font-size: 11px; }
+  .add-row { display: flex; gap: 8px; }
+  .add-row input { flex: 1; }
+  .add-btn {
+    padding: 14px 20px; border-radius: 12px;
+    background: #f5c518; border: none; color: #0f1b2d;
+    font-weight: 700; cursor: pointer; white-space: nowrap;
+    font-family: 'Sarabun', sans-serif;
+  }
+  .cand-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px;
+  }
+  .cand-item-name { color: #fff; font-size: 15px; }
+  .cand-item-right { display: flex; align-items: center; gap: 12px; }
+  .cand-score { color: #f5c518; font-size: 13px; font-weight: 600; }
+  .del-btn {
+    background: rgba(255,100,100,0.15); border: 1px solid rgba(255,100,100,0.3);
+    color: #ff6b6b; padding: 4px 10px; border-radius: 6px;
+    cursor: pointer; font-size: 12px; font-family: 'Sarabun', sans-serif;
+  }
+  .result-row { margin-bottom: 18px; }
+  .result-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .result-name { color: rgba(255,255,255,0.85); font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .result-name.leader { color: #f5c518; font-weight: 700; }
+  .result-score { color: rgba(255,255,255,0.5); font-size: 14px; font-weight: 600; }
+  .result-score.leader { color: #f5c518; }
+  .bar-bg { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #f5c518, #e8a000); transition: width 0.5s ease; }
+  .turnout-box {
+    background: rgba(255,255,255,0.04); border-radius: 10px;
+    padding: 14px; margin-bottom: 16px;
+    display: flex; justify-content: space-between; color: rgba(255,255,255,0.5); font-size: 13px;
+  }
+  .turnout-val { color: #f5c518; }
+  .empty { color: rgba(255,255,255,0.3); text-align: center; padding: 30px 0; }
+  .big-emoji { font-size: 64px; margin-bottom: 16px; text-align: center; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .note { color: rgba(255,255,255,0.2); font-size: 11px; text-align: center; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="deco1"></div>
+<div class="deco2"></div>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="card">
+    <div class="badge">🗳️ การเลือกตั้ง</div>
+    <h1>เลือกตั้งหัวหน้าห้อง</h1>
+    <p class="sub">ม.2/EIS</p>
+    <label>กรอกเลขที่นักเรียน (1–40)</label>
+    <input type="number" id="input-num" min="1" max="40" placeholder="เช่น 12" onkeydown="if(event.key==='Enter')startVote()">
+    <div id="err-home" class="err" style="display:none"></div>
+    <button class="btn" onclick="startVote()">ลงคะแนน →</button>
+    <hr class="divider">
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="goAdmin()">⚙️ ผู้ดูแลระบบ</button>
+      <button class="btn-ghost" onclick="showPage('results')">📊 ดูผลคะแนน</button>
+    </div>
+  </div>
+</div>
+
+<!-- VOTE -->
+<div id="page-vote" class="page">
+  <div class="card">
+    <div class="badge">✏️ ลงคะแนน</div>
+    <h1 style="font-size:22px">เลือกผู้สมัครที่คุณต้องการ</h1>
+    <p class="sub" id="vote-sub">เลขที่ — • เลือกได้ 1 คน</p>
+    <div id="cand-list"></div>
+    <div class="check-row" onclick="toggleConfirm()">
+      <div class="check-box" id="check-box"></div>
+      <span class="check-label">ฉันยืนยันว่าต้องการลงคะแนนให้ <strong id="confirm-name" style="color:#f5c518">...</strong></span>
+    </div>
+    <div id="err-vote" class="err" style="display:none"></div>
+    <button class="btn" onclick="submitVote()">ยืนยันการลงคะแนน 🗳️</button>
+    <button class="btn-ghost" onclick="showPage('home')">← ย้อนกลับ</button>
+  </div>
+</div>
+
+<!-- DONE -->
+<div id="page-done" class="page">
+  <div class="card" style="text-align:center">
+    <div class="big-emoji">🎉</div>
+    <div class="badge">สำเร็จ</div>
+    <h1>ลงคะแนนเรียบร้อย!</h1>
+    <p class="sub" style="margin-bottom:28px">ขอบคุณที่ร่วมใช้สิทธิ์</p>
+    <div class="stat-box">
+      <div style="color:rgba(255,255,255,0.5);font-size:13px">คะแนนทั้งหมดในตอนนี้</div>
+      <div class="stat-num" id="done-total">0</div>
+      <div class="stat-label">จากนักเรียน 40 คน</div>
+    </div>
+    <button class="btn" onclick="showPage('home')">กลับหน้าหลัก</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="page-adminlogin" class="page">
+  <div class="card">
+    <div class="badge">🔐 Admin</div>
+    <h1 style="font-size:22px">เข้าสู่ระบบผู้ดูแล</h1>
+    <p class="sub">สำหรับครูหรือผู้จัดการเลือกตั้งเท่านั้น</p>
+    <label>รหัสผ่าน</label>
+    <input type="password" id="input-pass" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter')adminLogin()">
+    <div id="err-admin" class="err" style="display:none"></div>
+    <button class="btn" onclick="adminLogin()">เข้าสู่ระบบ</button>
+    <button class="btn-ghost" onclick="showPage('home')">← กลับ</button>
+    <p class="note">รหัสเริ่มต้น: admin2eis</p>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="card" style="max-width:520px">
+    <div class="badge">⚙️ จัดการระบบ</div>
+    <h1 style="font-size:22px">แผงควบคุมผู้ดูแล</h1>
+    <div class="admin-stats">
+      <div class="admin-stat">
+        <div class="admin-stat-num" id="a-total">0</div>
+        <div class="admin-stat-label">คะแนนทั้งหมด</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-num" id="a-remain">40</div>
+        <div class="admin-stat-label">ยังไม่ลงคะแนน</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-num" id="a-cands">0</div>
+        <div class="admin-stat-label">ผู้สมัคร</div>
+      </div>
+    </div>
+    <label>เพิ่มผู้สมัคร</label>
+    <div class="add-row">
+      <input type="text" id="input-cand" placeholder="ชื่อผู้สมัคร" onkeydown="if(event.key==='Enter')addCandidate()">
+      <button class="add-btn" onclick="addCandidate()">+ เพิ่ม</button>
+    </div>
+    <div id="admin-cand-list" style="margin-top:16px"></div>
+    <hr class="divider">
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="resetAll()">🔄 รีเซ็ตคะแนน</button>
+      <button class="btn-ghost" onclick="showPage('home')">← กลับหน้าหลัก</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="page-results" class="page">
+  <div class="card" style="max-width:520px">
+    <div class="badge">📊 ผลคะแนน</div>
+    <h1 style="font-size:22px">ผลการเลือกตั้ง ม.2/EIS</h1>
+    <p class="sub" id="results-sub">ลงคะแนนแล้ว 0 / 40 คน</p>
+    <div id="results-list"></div>
+    <div class="turnout-box">
+      <span>ผู้ใช้สิทธิ์แล้ว</span>
+      <span class="turnout-val" id="turnout-val">0/40 คน (0%)</span>
+    </div>
+    <button class="btn" onclick="showPage('home')">← กลับหน้าหลัก</button>
+  </div>
+</div>
+
+<script>
+const TOTAL = 40;
+const ADMIN_PASS = "admin2eis";
+const hashId = n => btoa("eis_m2_voter_" + n + "_secret");
+
+let state = {
+  candidates: [],
+  voted: [],
+  tallies: {}
+};
+
+let selectedCandidate = null;
+let confirmed = false;
+let currentNum = null;
+
+function load() {
+  try {
+    const c = localStorage.getItem("eis_candidates");
+    const v = localStorage.getItem("eis_voted");
+    const t = localStorage.getItem("eis_tallies");
+    if (c) state.candidates = JSON.parse(c);
+    if (v) state.voted = JSON.parse(v);
+    if (t) state.tallies = JSON.parse(t);
+  } catch(e) {}
+}
+
+function save() {
+  localStorage.setItem("eis_candidates", JSON.stringify(state.candidates));
+  localStorage.setItem("eis_voted", JSON.stringify(state.voted));
+  localStorage.setItem("eis_tallies", JSON.stringify(state.tallies));
+}
+
+function totalVotes() {
+  return Object.values(state.tallies).reduce((a, b) => a + b, 0);
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + name);
+  if (el) {
+    el.classList.add('active');
+    el.querySelector('.card').style.animation = 'none';
+    el.querySelector('.card').offsetHeight;
+    el.querySelector('.card').style.animation = '';
+  }
+  if (name === 'admin') updateAdminPage();
+  if (name === 'results') updateResultsPage();
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideErr(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+function startVote() {
+  hideErr('err-home');
+  const num = parseInt(document.getElementById('input-num').value);
+  if (!num || num < 1 || num > TOTAL) { showErr('err-home', 'กรุณากรอกเลขที่ 1–' + TOTAL); return; }
+  if (state.voted.includes(hashId(num))) { showErr('err-home', 'เลขที่นี้ได้ลงคะแนนแล้ว ไม่สามารถลงซ้ำได้'); return; }
+  currentNum = num;
+  selectedCandidate = null;
+  confirmed = false;
+  document.getElementById('vote-sub').textContent = 'เลขที่ ' + num + ' • เลือกได้ 1 คน';
+  renderCandList();
+  updateConfirm();
+  showPage('vote');
+}
+
+function renderCandList() {
+  const el = document.getElementById('cand-list');
+  if (state.candidates.length === 0) {
+    el.innerHTML = '<p class="empty">ยังไม่มีผู้สมัคร<br><span style="font-size:12px">กรุณาติดต่อผู้ดูแลระบบ</span></p>';
+    return;
+  }
+  el.innerHTML = state.candidates.map(c => `
+    <div class="cand-card ${selectedCandidate === c ? 'selected' : ''}" onclick="selectCand('${c}')">
+      <div class="radio"></div>
+      <span style="font-size:16px">${c}</span>
+    </div>
+  `).join('');
+}
+
+function selectCand(name) {
+  selectedCandidate = name;
+  document.getElementById('confirm-name').textContent = name;
+  renderCandList();
+  hideErr('err-vote');
+}
+
+function toggleConfirm() {
+  confirmed = !confirmed;
+  updateConfirm();
+}
+
+function updateConfirm() {
+  const box = document.getElementById('check-box');
+  box.className = 'check-box' + (confirmed ? ' checked' : '');
+  if (selectedCandidate) document.getElementById('confirm-name').textContent = selectedCandidate;
+}
+
+function submitVote() {
+  if (!selectedCandidate) { showErr('err-vote', 'กรุณาเลือกผู้สมัคร'); return; }
+  if (!confirmed) { showErr('err-vote', 'กรุณายืนยันการลงคะแนน'); return; }
+  state.tallies[selectedCandidate] = (state.tallies[selectedCandidate] || 0) + 1;
+  state.voted.push(hashId(currentNum));
+  save();
+  document.getElementById('done-total').textContent = totalVotes();
+  document.getElementById('input-num').value = '';
+  showPage('done');
+}
+
+function goAdmin() {
+  document.getElementById('input-pass').value = '';
+  hideErr('err-admin');
+  showPage('adminlogin');
+}
+
+function adminLogin() {
+  const pass = document.getElementById('input-pass').value;
+  if (pass === ADMIN_PASS) { hideErr('err-admin'); showPage('admin'); }
+  else showErr('err-admin', 'รหัสผ่านไม่ถูกต้อง');
+}
+
+function updateAdminPage() {
+  const tv = totalVotes();
+  document.getElementById('a-total').textContent = tv;
+  document.getElementById('a-remain').textContent = TOTAL - tv;
+  document.getElementById('a-cands').textContent = state.candidates.length;
+  const el = document.getElementById('admin-cand-list');
+  if (state.candidates.length === 0) { el.innerHTML = '<p class="empty">ยังไม่มีผู้สมัคร</p>'; return; }
+  el.innerHTML = state.candidates.map(c => `
+    <div class="cand-item">
+      <span class="cand-item-name">${c}</span>
+      <div class="cand-item-right">
+        <span class="cand-score">${state.tallies[c] || 0} คะแนน</span>
+        <button class="del-btn" onclick="removeCandidate('${c}')">ลบ</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCandidate() {
+  const name = document.getElementById('input-cand').value.trim();
+  if (!name) return;
+  if (state.candidates.includes(name)) return;
+  state.candidates.push(name);
+  save();
+  document.getElementById('input-cand').value = '';
+  updateAdminPage();
+}
+
+function removeCandidate(name) {
+  state.candidates = state.candidates.filter(c => c !== name);
+  save();
+  updateAdminPage();
+}
+
+function resetAll() {
+  if (!confirm('รีเซ็ตคะแนนทั้งหมด?')) return;
+  state.tallies = {};
+  state.voted = [];
+  save();
+  updateAdminPage();
+}
+
+function updateResultsPage() {
+  const tv = totalVotes();
+  document.getElementById('results-sub').textContent = 'ลงคะแนนแล้ว ' + tv + ' / ' + TOTAL + ' คน';
+  document.getElementById('turnout-val').textContent = tv + '/' + TOTAL + ' คน (' + Math.round(tv / TOTAL * 100) + '%)';
+  const el = document.getElementById('results-list');
+  if (state.candidates.length === 0) { el.innerHTML = '<p class="empty">ยังไม่มีผลคะแนน</p>'; return; }
+  const sorted = [...state.candidates]
+    .map(c => ({ name: c, votes: state.tallies[c] || 0 }))
+    .sort((a, b) => b.votes - a.votes);
+  el.innerHTML = sorted.map((item, i) => {
+    const pct = tv > 0 ? Math.round(item.votes / tv * 100) : 0;
+    const leader = i === 0 && tv > 0;
+    return `
+      <div class="result-row">
+        <div class="result-top">
+          <span class="result-name ${leader ? 'leader' : ''}">${leader ? '👑 ' : ''}${item.name}</span>
+          <span class="result-score ${leader ? 'leader' : ''}">${item.votes} คะแนน · ${pct}%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join('');
+}
+
+load();
+</script>
+</body>
+</html>
